@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -5,32 +6,44 @@
   <title>Loading...</title>
   <script src="https://telegram.org"></script>
   <script>
-    window.onload = function() {
+    window.onload = async function() {
       var tg = window.Telegram.WebApp;
-      
-      // కేవలం టెలిగ్రామ్ యాప్‌లో ఓపెన్ అయితేనే పనిచేస్తుంది
       if (!tg || !tg.initData) {
-        document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>ఈ లింక్ కేవలం Telegram లో మాత్రమే పనిచేస్తుంది.</h3>";
+        document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>ఈ లింక్ కేవలం Telegram లో మాత్రమే ఓపెన్ అవుతుంది.</h3>";
         return;
       }
 
-      // గ్రూప్ లింక్ నుండి వచ్చిన తేదీ/కోడ్ తీసుకుంటుంది (ఉదా: dec16)
-      var dayCode = tg.initDataUnsafe.start_param;
+      var dayCode = tg.initDataUnsafe.start_param || "day1";
+      
+      // 👇 కింద ఉన్న YOUR_GOOGLE_SHEET_CSV_LINK తీసేసి, మీ షీట్ లింక్ పేస్ట్ చేయండి 👇
+      var sheetUrl = "YOUR_GOOGLE_SHEET_CSV_LINK";
 
-      // 👇 ప్రతిరోజూ ఇక్కడ కొత్త తేదీ మరియు దానికి సంబంధించిన కొత్త లింక్ యాడ్ చేయండి 👇
-      var links = {
-        "dec15": "https://your-dec15-website.com",
-        "dec16": "https://your-dec16-website.com",
-        "dec17": "https://your-dec17-website.com"
-      };
+      try {
+        var response = await fetch(sheetUrl);
+        var data = await response.text();
+        var rows = data.split("\n");
+        var targetUrl = "";
 
-      // ఆ తేదీకి లింక్ ఉంటే దానికి పంపిస్తుంది, లేకపోతే లేటెస్ట్ లింక్‌కు పంపిస్తుంది
-      var targetUrl = links[dayCode] || "https://your-dec17-website.com";
-      window.location.replace(targetUrl);
+        for (var i = 1; i < rows.length; i++) {
+          var cols = rows[i].split(",");
+          if (cols[0] && cols[0].trim() === dayCode) {
+            targetUrl = cols[1].trim();
+            break;
+          }
+        }
+
+        if (targetUrl) {
+          window.location.replace(targetUrl);
+        } else {
+          document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>లింక్ కనుగొనబడలేదు.</h3>";
+        }
+      } catch (e) {
+        document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>లోడ్ అవ్వడంలో సమస్య ఏర్పడింది.</h3>";
+      }
     };
   </script>
 </head>
 <body>
-  <p style="text-align:center; margin-top:50px;">లోడ్ అవుతోంది...</p>
+  <p style="text-align:center; margin-top:50px;">లోడ్ అవుతోంది, దయచేసి వేచి ఉండండి...</p>
 </body>
 </html>
