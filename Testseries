@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <title>Loading...</title>
+  <script src="https://telegram.org"></script>
+  <script>
+    window.onload = async function() {
+      var tg = window.Telegram.WebApp;
+      if (!tg || !tg.initData) {
+        document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>ఈ లింక్ కేవలం Telegram లో మాత్రమే ఓపెన్ అవుతుంది.</h3>";
+        return;
+      }
+
+      var dayCode = tg.initDataUnsafe.start_param || "day1";
+      
+      // 👇 కింద ఉన్న YOUR_GOOGLE_SHEET_CSV_LINK తీసేసి, మీ షీట్ లింక్ పేస్ట్ చేయండి 👇
+      var sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR3UD35kmmlsj2ZqiMcn-CVTeZTuM0I5-q147EWuGxWoVxwGe5ABMmrBG9zBbT-YPMRJ-JMpEmHgi1S/pub?gid=0&single=true&output=csv";
+
+      try {
+        var response = await fetch(sheetUrl);
+        var data = await response.text();
+        var rows = data.split("\n");
+        var targetUrl = "";
+
+        for (var i = 1; i < rows.length; i++) {
+          var cols = rows[i].split(",");
+          if (cols[0] && cols[0].trim() === dayCode) {
+            targetUrl = cols[1].trim();
+            break;
+          }
+        }
+
+        if (targetUrl) {
+          window.location.replace(targetUrl);
+        } else {
+          document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>లింక్ కనుగొనబడలేదు.</h3>";
+        }
+      } catch (e) {
+        document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>లోడ్ అవ్వడంలో సమస్య ఏర్పడింది.</h3>";
+      }
+    };
+  </script>
+</head>
+<body>
+  <p style="text-align:center; margin-top:50px;">లోడ్ అవుతోంది, దయచేసి వేచి ఉండండి...</p>
+</body>
+</html>
