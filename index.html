@@ -2,26 +2,50 @@
 <html lang="te">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Loading...</title>
+</head>
+<body>
+  <p id="status" style="text-align:center; margin-top:50px; font-family:sans-serif; font-size:18px;">
+    లోడ్ అవుతోంది, దయచేసి వేచి ఉండండి...
+  </p>
+
   <script>
-  document.write('<scr' + 'ipt src="https://telegram.org' + '/js/telegram-web-app.js"></scr' + 'ipt>');
-  </script>
-  <script>
-    window.onload = async function() {
-      var tg = window.Telegram.WebApp;
+    // 1. Telegram Script ని సురక్షితంగా లోడ్ చేయడం
+    var tgScript = document.createElement('script');
+    tgScript.src = 'https://telegram.org' + '/js/telegram-web-app.js';
+    
+    // స్క్రిప్ట్ లోడ్ అయ్యాక అసలు పని మొదలవుతుంది
+    tgScript.onload = async function() {
+      var statusEl = document.getElementById("status");
+      var tg = window.Telegram ? window.Telegram.WebApp : null;
+
+      // 2. కేవలం టెలిగ్రామ్ యాప్ లోపల ఓపెన్ అయితేనే అనుమతిస్తుంది
       if (!tg || !tg.initData) {
-        document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>ఈ లింక్ కేవలం Telegram లో మాత్రమే ఓపెన్ అవుతుంది.</h3>";
+        statusEl.innerHTML = "ఈ లింక్ కేవలం Telegram యాప్‌లో మాత్రమే ఓపెన్ అవుతుంది.";
         return;
       }
 
-      var dayCode = tg.initDataUnsafe.start_param || "day1";
-      var sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR3UD35kmmlsj2ZqiMcn-CVTeZTuM0I5-q147EWuGxWoVxwGe5ABMmrBG9zBbT-YPMRJ-JMpEmHgi1S/pub?gid=0&single=true&output=csv";
+      // టెలిగ్రామ్ విండోను పూర్తి స్క్రీన్‌కు విస్తరిస్తుంది
+      tg.expand();
+
+      // 3. గ్రూప్ లింక్ నుండి వచ్చిన కోడ్ (ఉదా: day1) తీసుకుంటుంది
+      var dayCode = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? tg.initDataUnsafe.start_param : "day1";
+
+      // 4. మీ Google Sheet CSV లింక్ (భాగాలుగా కలిపి కట్ అవ్వకుండా ఉంచాము)
+      var sheetBase = "https://docs.google.com/spreadsheets/d/e/";
+      var sheetId = "2PACX-1vR3UD35kmmlsj2ZqiMcn-CVTeZTuM0I5-q147EWuGxWoVxwGe5ABMmrBG9zBbT-YPMRJ-JMpEmHgi1S";
+      var sheetParams = "/pub?gid=0&single=true&output=csv";
+      var sheetUrl = sheetBase + sheetId + sheetParams;
+
       try {
+        // Google Sheet డేటాను తెచ్చుకోవడం
         var response = await fetch(sheetUrl);
         var data = await response.text();
         var rows = data.split("\n");
         var targetUrl = "";
 
+        // ప్రతి వరుసను చెక్ చేసి dayCode కు సరిపోయే URL తీసుకోవడం
         for (var i = 1; i < rows.length; i++) {
           var cols = rows[i].split(",");
           if (cols[0] && cols[0].trim() === dayCode) {
@@ -30,18 +54,23 @@
           }
         }
 
+        // 5. మీ వెబ్‌సైట్‌కు రీడైరెక్ట్ చేయడం
         if (targetUrl) {
           window.location.replace(targetUrl);
         } else {
-          document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>లింక్ కనుగొనబడలేదు.</h3>";
+          statusEl.innerHTML = "క్షమించండి, ఈ రోజుకు సంబంధించిన లింక్ కనుగొనబడలేదు.";
         }
-      } catch (e) {
-        document.body.innerHTML = "<h3 style='text-align:center; margin-top:50px;'>లోడ్ అవ్వడంలో సమస్య ఏర్పడింది.</h3>";
+      } catch (error) {
+        statusEl.innerHTML = "లోడ్ అవ్వడంలో సమస్య ఏర్పడింది. దయచేసి మళ్లీ ప్రయత్నించండి.";
       }
     };
+
+    // స్క్రిప్ట్ లోడ్ అవ్వడంలో ఏదైనా ఇంటర్నెట్ సమస్య వస్తే
+    tgScript.onerror = function() {
+      document.getElementById("status").innerHTML = "టెలిగ్రామ్ స్క్రిప్ట్ లోడ్ అవ్వలేదు. ఇంటర్నెట్ చెక్ చేయండి.";
+    };
+
+    document.body.appendChild(tgScript);
   </script>
-</head>
-<body>
-  <p style="text-align:center; margin-top:50px;">లోడ్ అవుతోంది, దయచేసి వేచి ఉండండి...</p>
 </body>
 </html>
