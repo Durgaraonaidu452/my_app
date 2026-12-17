@@ -11,41 +11,24 @@
   </p>
 
   <script>
-    // 1. Telegram Script ని సురక్షితంగా లోడ్ చేయడం
-    var tgScript = document.createElement('script');
-    tgScript.src = 'https://telegram.org' + '/js/telegram-web-app.js';
-    
-    // స్క్రిప్ట్ లోడ్ అయ్యాక అసలు పని మొదలవుతుంది
-    tgScript.onload = async function() {
+    (async function() {
       var statusEl = document.getElementById("status");
-      var tg = window.Telegram ? window.Telegram.WebApp : null;
+      
+      // 1. టెలిగ్రామ్ Mini App లింక్ నుండి dayCode (ఉదా: day1) తీసుకోవడం
+      var urlParams = new URLSearchParams(window.location.search);
+      var dayCode = urlParams.get('tgWebAppStartParam') || "day1";
 
-      // 2. కేవలం టెలిగ్రామ్ యాప్ లోపల ఓపెన్ అయితేనే అనుమతిస్తుంది
-      if (!tg || !tg.initData) {
-        statusEl.innerHTML = "ఈ లింక్ కేవలం Telegram యాప్‌లో మాత్రమే ఓపెన్ అవుతుంది.";
-        return;
-      }
-
-      // టెలిగ్రామ్ విండోను పూర్తి స్క్రీన్‌కు విస్తరిస్తుంది
-      tg.expand();
-
-      // 3. గ్రూప్ లింక్ నుండి వచ్చిన కోడ్ (ఉదా: day1) తీసుకుంటుంది
-      var dayCode = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? tg.initDataUnsafe.start_param : "day1";
-
-      // 4. మీ Google Sheet CSV లింక్ (భాగాలుగా కలిపి కట్ అవ్వకుండా ఉంచాము)
-      var sheetBase = "https://docs.google.com/spreadsheets/d/e/";
-      var sheetId = "2PACX-1vR3UD35kmmlsj2ZqiMcn-CVTeZTuM0I5-q147EWuGxWoVxwGe5ABMmrBG9zBbT-YPMRJ-JMpEmHgi1S";
-      var sheetParams = "/pub?gid=0&single=true&output=csv";
-      var sheetUrl = sheetBase + sheetId + sheetParams;
+      // 2. మీ Google Sheet CSV లింక్
+      var sheetUrl = "https://google.com";
 
       try {
-        // Google Sheet డేటాను తెచ్చుకోవడం
         var response = await fetch(sheetUrl);
+        if (!response.ok) throw new Error("Sheet fetch failed");
+        
         var data = await response.text();
         var rows = data.split("\n");
         var targetUrl = "";
 
-        // ప్రతి వరుసను చెక్ చేసి dayCode కు సరిపోయే URL తీసుకోవడం
         for (var i = 1; i < rows.length; i++) {
           var cols = rows[i].split(",");
           if (cols[0] && cols[0].trim() === dayCode) {
@@ -54,23 +37,16 @@
           }
         }
 
-        // 5. మీ వెబ్‌సైట్‌కు రీడైరెక్ట్ చేయడం
         if (targetUrl) {
+          // 3. నేరుగా మీ వెబ్‌సైట్‌కు రీడైరెక్ట్ చేస్తుంది
           window.location.replace(targetUrl);
         } else {
-          statusEl.innerHTML = "క్షమించండి, ఈ రోజుకు సంబంధించిన లింక్ కనుగొనబడలేదు.";
+          statusEl.innerHTML = "లింక్ కనుగొనబడలేదు (Code: " + dayCode + ")";
         }
-      } catch (error) {
-        statusEl.innerHTML = "లోడ్ అవ్వడంలో సమస్య ఏర్పడింది. దయచేసి మళ్లీ ప్రయత్నించండి.";
+      } catch (e) {
+        statusEl.innerHTML = "లోడ్ అవ్వడంలో సమస్య ఏర్పడింది: " + e.message;
       }
-    };
-
-    // స్క్రిప్ట్ లోడ్ అవ్వడంలో ఏదైనా ఇంటర్నెట్ సమస్య వస్తే
-    tgScript.onerror = function() {
-      document.getElementById("status").innerHTML = "టెలిగ్రామ్ స్క్రిప్ట్ లోడ్ అవ్వలేదు. ఇంటర్నెట్ చెక్ చేయండి.";
-    };
-
-    document.body.appendChild(tgScript);
+    })();
   </script>
 </body>
 </html>
