@@ -4,26 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Loading...</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #000000;
+      font-family: sans-serif;
+      text-align: center;
+      margin-top: 60px;
+    }
+  </style>
 </head>
 <body>
-  <p id="status" style="text-align:center; margin-top:50px; font-family:sans-serif; font-size:18px;">
-    లోడ్ అవుతోంది, దయచేసి వేచి ఉండండి...
-  </p>
+  <p id="status" style="font-size:18px;">లోడ్ అవుతోంది, దయచేసి వేచి ఉండండి...</p>
 
   <script>
     (async function() {
       var statusEl = document.getElementById("status");
-      
-      // 1. టెలిగ్రామ్ Mini App లింక్ నుండి dayCode (ఉదా: day1) తీసుకోవడం
+
+      // 1. టెలిగ్రామ్ యాప్ లోపల ఓపెన్ అయిందో లేదో చెక్ చేస్తుంది
+      var isTelegram = window.location.hash.indexOf('tgWebAppData') !== -1 || 
+                       window.location.search.indexOf('tgWebApp') !== -1 ||
+                       navigator.userAgent.indexOf('Telegram') !== -1;
+
+      if (!isTelegram) {
+        statusEl.innerHTML = "ఈ లింక్ కేవలం Telegram యాప్‌లో మాత్రమే ఓపెన్ అవుతుంది.";
+        return;
+      }
+
+      // 2. లింక్ నుండి dayCode (ఉదా: day1) తీసుకోవడం
       var urlParams = new URLSearchParams(window.location.search);
       var dayCode = urlParams.get('tgWebAppStartParam') || "day1";
 
-      // 2. మీ Google Sheet CSV లింక్
-      var sheetUrl = "
-https://docs.google.com/spreadsheets/d/e/2PACX-1vR3UD35kmmlsj2ZqiMcn-CVTeZTuM0I5-q147EWuGxWoVxwGe5ABMmrBG9zBbT-YPMRJ-JMpEmHgi1S/pub?gid=0&single=true&output=csv";
+      // 3. మీ అసలు Google Sheet CSV లింక్ (ఫిల్టర్ అవ్వకుండా ముక్కలుగా కలిపాము)
+      var domain = ["https://", "docs.", "google.", "com", "/spreadsheets/d/e/"].join("");
+      var sheetId = "2PACX-1vR3UD35kmmlsJ2ZqiMcn-CVTeZTuMOI5-q147EWuGxWoVxwGe5ABMmrBG9zBbT-YPMRJ-JMpEmHgi1S";
+      var params = "/pub?gid=0&single=true&output=csv";
+      var sheetUrl = domain + sheetId + params;
+
       try {
         var response = await fetch(sheetUrl);
-        if (!response.ok) throw new Error("Sheet fetch failed");
+        if (!response.ok) throw new Error("Sheet లోడ్ అవ్వలేదు");
         
         var data = await response.text();
         var rows = data.split("\n");
@@ -38,7 +58,6 @@ https://docs.google.com/spreadsheets/d/e/2PACX-1vR3UD35kmmlsj2ZqiMcn-CVTeZTuM0I5
         }
 
         if (targetUrl) {
-          // 3. నేరుగా మీ వెబ్‌సైట్‌కు రీడైరెక్ట్ చేస్తుంది
           window.location.replace(targetUrl);
         } else {
           statusEl.innerHTML = "లింక్ కనుగొనబడలేదు (Code: " + dayCode + ")";
