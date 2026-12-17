@@ -19,8 +19,8 @@
       var dayCode = urlParams.get('tgWebAppStartParam') || "day1";
 
       // 2. మీ Google Sheet CSV లింక్
-      var sheetUrl = "https://google.com";
-
+      var sheetUrl = "
+https://docs.google.com/spreadsheets/d/e/2PACX-1vR3UD35kmmlsj2ZqiMcn-CVTeZTuM0I5-q147EWuGxWoVxwGe5ABMmrBG9zBbT-YPMRJ-JMpEmHgi1S/pub?gid=0&single=true&output=csv";
       try {
         var response = await fetch(sheetUrl);
         if (!response.ok) throw new Error("Sheet fetch failed");
